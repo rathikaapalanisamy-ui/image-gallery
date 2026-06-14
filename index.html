@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumina — Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ── Reset & tokens ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0F1117;
+    --surface:   #181C27;
+    --border:    #252A38;
+    --text:      #F7F3EE;
+    --muted:     #8A8FA8;
+    --accent:    #E8A838;
+    --accent2:   #3D7A8A;
+    --danger:    #E85858;
+    --radius:    6px;
+    --ease:      cubic-bezier(.4,0,.2,1);
+    --font-disp: 'Playfair Display', Georgia, serif;
+    --font-ui:   'Inter', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,17,23,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(1rem, 5vw, 3rem);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: var(--font-disp);
+    font-size: 1.4rem;
+    letter-spacing: .04em;
+    color: var(--text);
+    user-select: none;
+  }
+  .logo span { color: var(--accent); font-style: italic; }
+
+  .header-meta {
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* ── Hero strip ── */
+  .hero {
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 5vw, 3rem) 0;
+    display: flex; gap: 1.5rem; align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .hero-title {
+    font-family: var(--font-disp);
+    font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    flex: 1 1 300px;
+  }
+  .hero-title em { color: var(--accent); font-style: italic; }
+  .hero-sub {
+    flex: 0 0 auto;
+    max-width: 280px;
+    font-size: .85rem;
+    color: var(--muted);
+    line-height: 1.65;
+    padding-bottom: .35rem;
+  }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    padding: 2rem clamp(1rem, 5vw, 3rem) 1.25rem;
+    display: flex; align-items: center; gap: .5rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 64px; z-index: 90;
+    background: rgba(15,17,23,.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .filter-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-right: .5rem;
+    white-space: nowrap;
+  }
+
+  .filter-pills { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .pill {
+    position: relative;
+    padding: .38rem .9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+    white-space: nowrap;
+  }
+  .pill:hover { color: var(--text); border-color: var(--accent2); }
+  .pill.active {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* filter counts */
+  .pill-count {
+    display: inline-block;
+    font-size: .65rem;
+    opacity: .65;
+    margin-left: .3em;
+  }
+
+  /* ── CSS Filter pills ── */
+  .fx-bar {
+    padding: .75rem clamp(1rem, 5vw, 3rem);
+    display: flex; align-items: center; gap: .5rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .fx-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-right: .5rem; white-space: nowrap; }
+  .fx-btn {
+    padding: .28rem .72rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    cursor: pointer;
+    transition: color .18s, border-color .18s, background .18s;
+    white-space: nowrap;
+  }
+  .fx-btn:hover { color: var(--text); border-color: var(--accent2); }
+  .fx-btn.active { color: var(--accent2); border-color: var(--accent2); background: rgba(61,122,138,.12); }
+
+  /* ── Gallery grid ── */
+  .gallery-wrap {
+    padding: 2rem clamp(1rem, 5vw, 3rem) 4rem;
+  }
+
+  .gallery {
+    columns: 4 220px;
+    column-gap: 12px;
+  }
+
+  .card {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    background: var(--surface);
+    display: block;
+    transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.55);
+    z-index: 1;
+  }
+  .card:hover .card-overlay { opacity: 1; }
+  .card:hover .card-img { transform: scale(1.045); }
+
+  .card-img {
+    width: 100%;
+    display: block;
+    transition: transform .4s var(--ease), filter .3s var(--ease);
+    min-height: 120px;
+    object-fit: cover;
+  }
+
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(15,17,23,.85) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity .28s var(--ease);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1rem;
+  }
+
+  .card-title {
+    font-family: var(--font-disp);
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-cat {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+    margin-top: .2rem;
+  }
+
+  .card-zoom-icon {
+    position: absolute; top: .7rem; right: .7rem;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(15,17,23,.7);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity .2s;
+    color: var(--text);
+  }
+  .card:hover .card-zoom-icon { opacity: 1; }
+
+  /* hidden / filtered */
+  .card.hidden {
+    display: none;
+  }
+
+  /* fx classes applied to imgs */
+  .fx-grayscale .card-img   { filter: grayscale(1); }
+  .fx-sepia     .card-img   { filter: sepia(.8); }
+  .fx-warm      .card-img   { filter: saturate(1.4) hue-rotate(-10deg) brightness(1.08); }
+  .fx-cool      .card-img   { filter: saturate(.9) hue-rotate(30deg) brightness(.96); }
+  .fx-dramatic  .card-img   { filter: contrast(1.3) saturate(1.2) brightness(.9); }
+
+  /* ── Empty state ── */
+  .empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 5rem 1rem;
+    color: var(--muted);
+    text-align: center;
+    gap: .75rem;
+  }
+  .empty.visible { display: flex; }
+  .empty-icon { font-size: 2.5rem; opacity: .35; }
+  .empty-text { font-size: .85rem; line-height: 1.6; }
+
+  /* ── Lightbox ── */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(6,7,12,.95);
+    backdrop-filter: blur(24px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s var(--ease);
+  }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+
+  .lb-close {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s;
+    z-index: 10;
+  }
+  .lb-close:hover { background: rgba(255,255,255,.14); border-color: var(--muted); }
+
+  .lb-stage {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; flex: 1;
+    gap: 1rem; padding: 0 4rem;
+    min-height: 0;
+  }
+
+  .lb-nav {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s, transform .15s;
+    user-select: none;
+  }
+  .lb-nav:hover { background: rgba(255,255,255,.12); border-color: var(--muted); transform: scale(1.08); }
+  .lb-nav:disabled { opacity: .25; cursor: default; transform: none; }
+
+  .lb-img-wrap {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0;
+    max-height: calc(100vh - 220px);
+  }
+
+  .lb-img {
+    max-width: 100%;
+    max-height: calc(100vh - 220px);
+    border-radius: var(--radius);
+    object-fit: contain;
+    transition: opacity .22s var(--ease), transform .22s var(--ease);
+    box-shadow: 0 32px 80px rgba(0,0,0,.7);
+  }
+  .lb-img.fade { opacity: 0; transform: scale(.97); }
+
+  .lb-info {
+    padding: 1rem 4rem .5rem;
+    text-align: center;
+  }
+  .lb-title {
+    font-family: var(--font-disp);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .lb-meta {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    margin-top: .35rem;
+    font-size: .72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .lb-cat-badge {
+    color: var(--accent);
+    border: 1px solid rgba(232,168,56,.35);
+    border-radius: 999px;
+    padding: .15rem .55rem;
+    font-size: .65rem;
+  }
+  .lb-counter { color: var(--muted); }
+
+  /* ── Film-strip thumbnails ── */
+  .lb-strip {
+    padding: .75rem 4rem 1.25rem;
+    display: flex; gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .lb-strip::-webkit-scrollbar { display: none; }
+
+  .strip-thumb {
+    flex-shrink: 0;
+    width: 52px; height: 40px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: .4;
+    border: 2px solid transparent;
+    transition: opacity .2s, border-color .2s, transform .15s;
+  }
+  .strip-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .strip-thumb:hover { opacity: .7; transform: scaleY(1.07); }
+  .strip-thumb.active { opacity: 1; border-color: var(--accent); }
+
+  /* ── Kbd hint ── */
+  .lb-keys {
+    position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: .5rem; align-items: center;
+    font-size: .65rem; color: var(--muted);
+    letter-spacing: .06em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  kbd {
+    background: rgba(255,255,255,.08);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: .1rem .3rem;
+    font-family: var(--font-ui);
+    font-size: .6rem;
+    color: var(--text);
+  }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem clamp(1rem, 5vw, 3rem);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .5rem;
+    font-size: .72rem; color: var(--muted);
+  }
+  .footer-logo { font-family: var(--font-disp); color: var(--text); font-style: italic; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .gallery { columns: 2 140px; }
+    .lb-stage { padding: 0 .5rem; gap: .5rem; }
+    .lb-info, .lb-strip { padding-left: 1rem; padding-right: 1rem; }
+    .lb-keys { display: none; }
+    .hero-sub { display: none; }
+  }
+  @media (max-width: 400px) {
+    .gallery { columns: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  }
+
+  /* ── Scrollbar (webkit) ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Lumi<span>na</span></div>
+  <div class="header-meta">Photography Collection</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1 class="hero-title">Every frame<br>tells a <em>story.</em></h1>
+  <p class="hero-sub">A curated collection of moments — architecture, nature, portraits, and the abstract. Click any image to enter the cinematic view.</p>
+</div>
+
+<!-- CATEGORY FILTER -->
+<div class="filter-bar">
+  <span class="filter-label">Category</span>
+  <div class="filter-pills" id="filterPills"></div>
+</div>
+
+<!-- FX BAR -->
+<div class="fx-bar">
+  <span class="fx-label">Filter</span>
+  <button class="fx-btn active" data-fx="none">Original</button>
+  <button class="fx-btn" data-fx="grayscale">B&amp;W</button>
+  <button class="fx-btn" data-fx="sepia">Sepia</button>
+  <button class="fx-btn" data-fx="warm">Warm</button>
+  <button class="fx-btn" data-fx="cool">Cool</button>
+  <button class="fx-btn" data-fx="dramatic">Dramatic</button>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-wrap">
+  <div class="gallery" id="gallery"></div>
+  <div class="empty" id="empty">
+    <div class="empty-icon">◻</div>
+    <p class="empty-text">No images in this category yet.<br>Try selecting a different filter.</p>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+
+  <div class="lb-stage">
+    <button class="lb-nav" id="lbPrev" aria-label="Previous image">&#8592;</button>
+    <div class="lb-img-wrap">
+      <img class="lb-img" id="lbImg" src="" alt="" />
+    </div>
+    <button class="lb-nav" id="lbNext" aria-label="Next image">&#8594;</button>
+  </div>
+
+  <div class="lb-info">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-meta">
+      <span class="lb-cat-badge" id="lbCat"></span>
+      <span class="lb-counter" id="lbCounter"></span>
+    </div>
+  </div>
+
+  <div class="lb-strip" id="lbStrip"></div>
+
+  <div class="lb-keys">
+    <kbd>←</kbd><kbd>→</kbd> navigate &nbsp;·&nbsp; <kbd>Esc</kbd> close &nbsp;·&nbsp; <kbd>Space</kbd> next
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Lumina</span>
+  <span>© 2026 — All images sourced from Unsplash</span>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────
+   DATA — using picsum.photos for reliable imgs
+   Each entry: id, title, category, seed
+──────────────────────────────────────────────*/
+const photos = [
+  { id:1,  title:'Misty Peaks',         cat:'Nature',        w:800, h:1100, seed:10  },
+  { id:2,  title:'Urban Grid',          cat:'Architecture',  w:800, h:600,  seed:20  },
+  { id:3,  title:'Golden Hour',         cat:'Landscape',     w:800, h:533,  seed:30  },
+  { id:4,  title:'Still Water',         cat:'Nature',        w:800, h:1000, seed:40  },
+  { id:5,  title:'Glass & Steel',       cat:'Architecture',  w:800, h:700,  seed:50  },
+  { id:6,  title:'Desert Dunes',        cat:'Landscape',     w:800, h:540,  seed:60  },
+  { id:7,  title:'Quiet Alley',         cat:'Urban',         w:800, h:1200, seed:70  },
+  { id:8,  title:'Fractal Bloom',       cat:'Abstract',      w:800, h:800,  seed:80  },
+  { id:9,  title:'First Light',         cat:'Landscape',     w:800, h:560,  seed:90  },
+  { id:10, title:'Cathedral Vaults',    cat:'Architecture',  w:800, h:1050, seed:100 },
+  { id:11, title:'Rain Window',         cat:'Urban',         w:800, h:650,  seed:110 },
+  { id:12, title:'Tangled Roots',       cat:'Nature',        w:800, h:900,  seed:120 },
+  { id:13, title:'Neon Reflection',     cat:'Urban',         w:800, h:800,  seed:130 },
+  { id:14, title:'Ice Shelf',           cat:'Landscape',     w:800, h:533,  seed:140 },
+  { id:15, title:'Colour Burst',        cat:'Abstract',      w:800, h:1000, seed:150 },
+  { id:16, title:'Brutalist Facade',    cat:'Architecture',  w:800, h:750,  seed:160 },
+  { id:17, title:'Redwood Canopy',      cat:'Nature',        w:800, h:1150, seed:170 },
+  { id:18, title:'Market Light',        cat:'Urban',         w:800, h:600,  seed:180 },
+  { id:19, title:'Shoreline Dusk',      cat:'Landscape',     w:800, h:540,  seed:190 },
+  { id:20, title:'Liquid Geometry',     cat:'Abstract',      w:800, h:800,  seed:200 },
+];
+
+function imgUrl(photo, width=800) {
+  return `https://picsum.photos/seed/${photo.seed}/${width}/${Math.round(photo.h * width / photo.w)}`;
+}
+function thumbUrl(photo) {
+  return `https://picsum.photos/seed/${photo.seed}/120/90`;
+}
+
+/* ─── Build category list ─── */
+const cats = ['All', ...new Set(photos.map(p => p.cat))].sort((a,b) => a==='All'?-1:b==='All'?1:a.localeCompare(b));
+
+const pillsEl  = document.getElementById('filterPills');
+const galleryEl = document.getElementById('gallery');
+const emptyEl  = document.getElementById('empty');
+
+let activecat  = 'All';
+let activeFx   = 'none';
+let lbIndex    = 0;  // index in filteredPhotos
+let filteredPhotos = [...photos];
+
+/* ─── Category pills ─── */
+cats.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'pill' + (cat === 'All' ? ' active' : '');
+  const count = cat === 'All' ? photos.length : photos.filter(p => p.cat === cat).length;
+  btn.innerHTML = cat + `<span class="pill-count">${count}</span>`;
+  btn.addEventListener('click', () => setCategory(cat));
+  pillsEl.appendChild(btn);
+});
+
+function setCategory(cat) {
+  activecat = cat;
+  document.querySelectorAll('.pill').forEach(b => {
+    b.classList.toggle('active', b.textContent.replace(/\d+/g,'').trim() === cat);
+  });
+  applyFilter();
+}
+
+/* ─── FX buttons ─── */
+document.querySelectorAll('.fx-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFx = btn.dataset.fx;
+    document.querySelectorAll('.fx-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFx();
+  });
+});
+
+function applyFx() {
+  const fxClasses = ['fx-grayscale','fx-sepia','fx-warm','fx-cool','fx-dramatic'];
+  galleryEl.classList.remove(...fxClasses);
+  if (activeFx !== 'none') galleryEl.classList.add('fx-'+activeFx);
+}
+
+/* ─── Build gallery cards ─── */
+function buildGallery() {
+  galleryEl.innerHTML = '';
+  photos.forEach((photo, globalIdx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = photo.id;
+    card.dataset.cat = photo.cat;
+
+    const aspect = photo.h / photo.w;
+    card.innerHTML = `
+      <img class="card-img"
+           src="${imgUrl(photo, 600)}"
+           alt="${photo.title}"
+           loading="lazy"
+           style="aspect-ratio:${photo.w}/${photo.h}">
+      <div class="card-overlay">
+        <div class="card-title">${photo.title}</div>
+        <div class="card-cat">${photo.cat}</div>
+      </div>
+      <div class="card-zoom-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>`;
+
+    card.addEventListener('click', () => {
+      const fidx = filteredPhotos.findIndex(p => p.id === photo.id);
+      if (fidx !== -1) openLightbox(fidx);
+    });
+
+    galleryEl.appendChild(card);
+  });
+  applyFilter();
+}
+
+/* ─── Apply category filter (show/hide cards) ─── */
+function applyFilter() {
+  filteredPhotos = activecat === 'All' ? [...photos] : photos.filter(p => p.cat === activecat);
+  const ids = new Set(filteredPhotos.map(p => p.id));
+
+  let visible = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const show = ids.has(+card.dataset.id);
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  emptyEl.classList.toggle('visible', visible === 0);
+  applyFx();
+}
+
+/* ─────────────────────────────────────────────
+   LIGHTBOX
+──────────────────────────────────────────────*/
+const lightboxEl = document.getElementById('lightbox');
+const lbImg      = document.getElementById('lbImg');
+const lbTitle    = document.getElementById('lbTitle');
+const lbCat      = document.getElementById('lbCat');
+const lbCounter  = document.getElementById('lbCounter');
+const lbStrip    = document.getElementById('lbStrip');
+const lbPrev     = document.getElementById('lbPrev');
+const lbNext     = document.getElementById('lbNext');
+const lbClose    = document.getElementById('lbClose');
+
+function buildStrip() {
+  lbStrip.innerHTML = '';
+  filteredPhotos.forEach((photo, idx) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'strip-thumb' + (idx === lbIndex ? ' active' : '');
+    thumb.innerHTML = `<img src="${thumbUrl(photo)}" alt="${photo.title}" loading="lazy">`;
+    thumb.addEventListener('click', () => goTo(idx));
+    lbStrip.appendChild(thumb);
+  });
+}
+
+function scrollStripTo(idx) {
+  const thumbs = lbStrip.querySelectorAll('.strip-thumb');
+  thumbs.forEach((t, i) => t.classList.toggle('active', i === idx));
+  if (thumbs[idx]) {
+    thumbs[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+}
+
+function openLightbox(idx) {
+  lbIndex = idx;
+  buildStrip();
+  showPhoto(idx, false);
+  lightboxEl.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  lbClose.focus();
+}
+
+function closeLightbox() {
+  lightboxEl.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function showPhoto(idx, animate = true) {
+  const photo = filteredPhotos[idx];
+  if (!photo) return;
+
+  if (animate) {
+    lbImg.classList.add('fade');
+    setTimeout(() => {
+      _setPhoto(photo, idx);
+      lbImg.classList.remove('fade');
+    }, 200);
+  } else {
+    _setPhoto(photo, idx);
+  }
+}
+
+function _setPhoto(photo, idx) {
+  lbImg.src    = imgUrl(photo);
+  lbImg.alt    = photo.title;
+  lbTitle.textContent = photo.title;
+  lbCat.textContent   = photo.cat;
+  lbCounter.textContent = `${idx + 1} / ${filteredPhotos.length}`;
+  lbPrev.disabled = idx === 0;
+  lbNext.disabled = idx === filteredPhotos.length - 1;
+  scrollStripTo(idx);
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= filteredPhotos.length) return;
+  lbIndex = idx;
+  showPhoto(idx);
+}
+
+lbPrev.addEventListener('click', () => goTo(lbIndex - 1));
+lbNext.addEventListener('click', () => goTo(lbIndex + 1));
+lbClose.addEventListener('click', closeLightbox);
+
+lightboxEl.addEventListener('click', e => {
+  if (e.target === lightboxEl) closeLightbox();
+});
+
+document.addEventListener('keydown', e => {
+  if (!lightboxEl.classList.contains('open')) return;
+  if (e.key === 'Escape')       closeLightbox();
+  if (e.key === 'ArrowLeft')    goTo(lbIndex - 1);
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(lbIndex + 1); }
+});
+
+/* ─── Touch swipe on lightbox ─── */
+let tsX = null;
+lightboxEl.addEventListener('touchstart', e => { tsX = e.touches[0].clientX; }, {passive:true});
+lightboxEl.addEventListener('touchend',   e => {
+  if (tsX === null) return;
+  const dx = e.changedTouches[0].clientX - tsX;
+  if (Math.abs(dx) > 50) dx < 0 ? goTo(lbIndex+1) : goTo(lbIndex-1);
+  tsX = null;
+}, {passive:true});
+
+/* ─── Init ─── */
+buildGallery();
+</script>
+</body>
+</html>
